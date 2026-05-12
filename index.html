@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080B12;--bg2:#0D1117;--bg3:#131921;--surf:#161D2A;--surf2:#1E2736;
+  --bdr:#1F2D40;--bdr2:#2A3F5A;--txt:#E8EDF5;--txt2:#8899B0;--txt3:#4A5F7A;
+  --cyan:#00D4FF;--purple:#7B4FFF;--pink:#FF4F8B;--green:#00FF94;--gold:#F5C842;--red:#FF3D5A;
+  --font:'Syne',sans-serif;--mono:'DM Mono',monospace;
+}
+body{background:var(--bg);color:var(--txt);font-family:var(--font);font-size:14px;min-height:100vh;overflow-x:hidden}
+.shell{display:flex;min-height:100vh}
+/* SIDEBAR */
+.sidebar{width:220px;background:var(--bg2);border-right:1px solid var(--bdr);display:flex;flex-direction:column;flex-shrink:0;position:relative}
+.logo{display:flex;align-items:center;gap:10px;padding:18px 16px;border-bottom:1px solid var(--bdr)}
+.logo-m{width:32px;height:32px;background:linear-gradient(135deg,var(--cyan),var(--purple));border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1rem;color:var(--bg);flex-shrink:0;box-shadow:0 0 16px rgba(0,212,255,0.3)}
+.logo-text{font-size:.85rem;font-weight:700;color:var(--txt);line-height:1.2}
+.logo-sub{font-family:var(--mono);font-size:.55rem;color:var(--cyan);letter-spacing:3px}
+.nav-label{font-family:var(--mono);font-size:.55rem;color:var(--txt3);letter-spacing:2px;padding:14px 16px 5px}
+.nav{display:flex;flex-direction:column;gap:2px;padding:0 8px}
+.ni{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:8px;cursor:pointer;transition:all .2s;border:1px solid transparent;background:none;width:100%;text-align:left;color:var(--txt2)}
+.ni:hover{background:var(--surf);color:var(--txt);border-color:var(--bdr)}
+.ni.active{background:linear-gradient(135deg,rgba(0,212,255,.1),rgba(123,79,255,.1));border-color:rgba(0,212,255,.3);color:var(--cyan)}
+.ni-icon{font-size:1rem;width:20px;text-align:center}
+.ni-text{flex:1}
+.ni-name{display:block;font-weight:700;font-size:.78rem}
+.ni-desc{display:block;font-size:.62rem;color:var(--txt3)}
+.ni.active .ni-desc{color:rgba(0,212,255,.5)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 6px var(--cyan)}
+.sf{padding:14px;border-top:1px solid var(--bdr);margin-top:auto}
+.api-pill{display:flex;align-items:center;gap:7px;background:var(--surf);border:1px solid var(--bdr);border-radius:7px;padding:7px 10px}
+.api-dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);animation:pulse 2s infinite}
+.api-txt{font-family:var(--mono);font-size:.62rem;color:var(--txt2);flex:1}
+.claude-badge{font-family:var(--mono);font-size:.55rem;background:linear-gradient(135deg,var(--purple),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-weight:600;margin-top:6px;display:block;text-align:center}
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+/* TOP BAR */
+.topbar{background:var(--bg2);border-bottom:1px solid var(--bdr);padding:12px 20px;display:flex;align-items:center;justify-content:space-between}
+.topbar-title{font-size:.85rem;font-weight:700;color:var(--txt)}
+.topbar-badges{display:flex;gap:8px}
+.badge{padding:3px 10px;border-radius:100px;font-family:var(--mono);font-size:.6rem;border:1px solid}
+.badge-green{background:rgba(0,255,148,.08);border-color:rgba(0,255,148,.25);color:var(--green)}
+.badge-cyan{background:rgba(0,212,255,.08);border-color:rgba(0,212,255,.25);color:var(--cyan)}
+/* CONTENT PANELS */
+.panel{flex:1;padding:20px;overflow-y:auto;display:none}
+.panel.active{display:block}
+/* DASHBOARD */
+.hero{background:linear-gradient(135deg,var(--bg3),rgba(0,212,255,.04),rgba(123,79,255,.04));border:1px solid var(--bdr);border-radius:16px;padding:28px;margin-bottom:16px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;background:radial-gradient(circle,rgba(0,212,255,.1),transparent 70%);pointer-events:none}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(0,232,122,.1);border:1px solid rgba(0,232,122,.25);border-radius:100px;padding:3px 10px;font-family:var(--mono);font-size:.6rem;color:var(--green);margin-bottom:12px}
+.hero-title{font-size:1.8rem;font-weight:800;line-height:1.1;margin-bottom:10px}
+.grad{background:linear-gradient(135deg,var(--cyan),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:.82rem;color:var(--txt2);line-height:1.7;margin-bottom:18px;max-width:480px}
+.hero-btns{display:flex;gap:10px}
+.btn-p{background:linear-gradient(135deg,var(--cyan),var(--purple));color:var(--bg);border:none;padding:10px 20px;border-radius:8px;font-family:var(--font);font-weight:700;font-size:.78rem;cursor:pointer;box-shadow:0 4px 16px rgba(0,212,255,.25);transition:all .2s}
+.btn-s{background:var(--surf);color:var(--txt);border:1px solid var(--bdr2);padding:10px 20px;border-radius:8px;font-family:var(--font);font-weight:600;font-size:.78rem;cursor:pointer;transition:all .2s}
+.btn-p:hover{transform:translateY(-1px)}
+.btn-s:hover{border-color:var(--cyan);color:var(--cyan)}
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+.stat{background:var(--surf);border:1px solid var(--bdr);border-radius:10px;padding:14px}
+.stat-val{font-size:1.5rem;font-weight:800;font-family:var(--font);line-height:1}
+.stat-unit{font-family:var(--mono);font-size:.55rem;letter-spacing:2px;text-transform:uppercase;margin:2px 0 6px;opacity:.7}
+.stat-lbl{font-size:.72rem;color:var(--txt2)}
+/* Agent grid */
+.sec-hdr{margin-bottom:10px}
+.sec-title{font-size:1.1rem;font-weight:700}
+.sec-sub{font-size:.75rem;color:var(--txt2);margin-top:2px}
+.agents{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:20px}
+.ac{background:var(--surf);border:1px solid var(--bdr);border-radius:10px;padding:12px;position:relative;overflow:hidden;transition:all .2s;cursor:default}
+.ac::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--ac-color);opacity:.7}
+.ac:hover{border-color:var(--ac-color)}
+.ac-emoji{font-size:1.3rem;margin-bottom:5px}
+.ac-name{font-weight:700;font-size:.78rem;margin-bottom:1px}
+.ac-role{font-family:var(--mono);font-size:.55rem;letter-spacing:1px;text-transform:uppercase;margin-bottom:3px}
+.ac-desc{font-size:.65rem;color:var(--txt3)}
+/* Features */
+.feats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.fc{background:var(--surf);border:1px solid var(--bdr);border-radius:10px;padding:14px;cursor:pointer;transition:all .2s}
+.fc:hover{border-color:var(--fc-color);transform:translateY(-2px)}
+.fc-icon{font-size:1.2rem;margin-bottom:8px}
+.fc-title{font-weight:700;font-size:.78rem;margin-bottom:4px}
+.fc-desc{font-size:.65rem;color:var(--txt2);line-height:1.5;margin-bottom:8px}
+.fc-arrow{font-size:1rem;transition:transform .2s}
+.fc:hover .fc-arrow{transform:translateX(3px)}
+/* CHAT PANEL */
+.chat-agents{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px}
+.ca-btn{display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:100px;background:var(--surf);border:1px solid var(--bdr);color:var(--txt2);cursor:pointer;font-size:.72rem;font-family:var(--font);transition:all .2s}
+.ca-btn:hover{border-color:var(--ca-color);color:var(--ca-color)}
+.ca-btn.active{background:color-mix(in srgb,var(--ca-color) 12%,transparent);border-color:var(--ca-color);color:var(--ca-color)}
+.chat-box{background:var(--bg2);border:1px solid var(--bdr);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;height:480px}
+.chat-hdr{background:var(--surf);border-bottom:1px solid var(--bdr);padding:12px 14px;display:flex;align-items:center;gap:10px}
+.chat-emoji{font-size:1.5rem}
+.chat-name{font-weight:700;font-size:.85rem}
+.chat-status{display:flex;align-items:center;gap:5px;font-size:.65rem;color:var(--txt2)}
+.live-dot{width:5px;height:5px;background:var(--green);border-radius:50%;animation:pulse 2s infinite}
+.msgs{flex:1;padding:14px;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+.msg-a{display:flex;gap:8px}
+.msg-u{display:flex;gap:8px;flex-direction:row-reverse}
+.msg-av{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0}
+.bubble{max-width:75%;background:var(--surf);border:1px solid var(--bdr);border-radius:10px;padding:10px 12px;font-size:.78rem;line-height:1.6}
+.bubble.u{background:linear-gradient(135deg,rgba(0,212,255,.1),rgba(123,79,255,.1));border-color:rgba(0,212,255,.2)}
+.bubble strong{color:var(--txt);display:block;margin-bottom:3px}
+.bubble p{color:var(--txt2)}
+.chat-inp{background:var(--surf);border-top:1px solid var(--bdr);padding:10px}
+.inp-row{display:flex;gap:6px;align-items:center}
+.img-btn{width:34px;height:34px;background:var(--bg2);border:1px solid var(--bdr);border-radius:7px;cursor:pointer;font-size:.85rem;display:flex;align-items:center;justify-content:center}
+.txt-inp{flex:1;background:var(--bg2);border:1px solid var(--bdr);border-radius:7px;padding:8px 10px;color:var(--txt2);font-family:var(--font);font-size:.78rem;outline:none}
+.send{width:34px;height:34px;background:linear-gradient(135deg,var(--cyan),var(--purple));border:none;border-radius:7px;color:var(--bg);cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center;font-weight:700}
+/* CAMPAIGN */
+.camp-layout{display:grid;grid-template-columns:300px 1fr;gap:14px;height:calc(100vh - 120px)}
+.camp-config{background:var(--surf);border:1px solid var(--bdr);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;overflow-y:auto}
+.cf-label{font-family:var(--mono);font-size:.55rem;color:var(--txt3);letter-spacing:2px;margin-bottom:5px}
+.brief-ta{width:100%;background:var(--bg2);border:1px solid var(--bdr);border-radius:7px;padding:10px;color:var(--txt);font-family:var(--font);font-size:.75rem;resize:none;outline:none;line-height:1.6}
+.brief-ta:focus{border-color:var(--cyan)}
+.agent-toggles{display:flex;flex-direction:column;gap:5px}
+.at{display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:7px;background:var(--bg2);border:1px solid var(--bdr);cursor:pointer;font-size:.75rem;color:var(--txt2);transition:all .2s}
+.at:hover{border-color:var(--at-color)}
+.at.sel{background:color-mix(in srgb,var(--at-color) 10%,transparent);border-color:var(--at-color);color:var(--txt)}
+.launch{background:linear-gradient(135deg,var(--cyan),var(--purple));color:var(--bg);border:none;border-radius:8px;padding:12px;font-family:var(--font);font-weight:700;font-size:.82rem;cursor:pointer;box-shadow:0 4px 16px rgba(0,212,255,.25);transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px}
+.launch:hover{transform:translateY(-1px)}
+.camp-out{background:var(--bg2);border:1px solid var(--bdr);border-radius:14px;display:flex;flex-direction:column;overflow:hidden}
+.out-tabs{display:flex;background:var(--surf);border-bottom:1px solid var(--bdr)}
+.ot{display:flex;align-items:center;gap:5px;padding:10px 12px;background:none;border:none;border-bottom:2px solid transparent;color:var(--txt2);cursor:pointer;font-size:.72rem;font-family:var(--font);transition:all .2s;white-space:nowrap}
+.ot:hover{color:var(--txt)}
+.ot.active{color:var(--ot-color);border-bottom-color:var(--ot-color)}
+.ot-done{color:var(--green);font-size:.65rem}
+.out-body{flex:1;padding:16px;overflow-y:auto}
+.out-hdr{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.out-name{font-family:var(--font);font-weight:700;font-size:.9rem}
+.out-content{font-size:.78rem;color:var(--txt2);line-height:1.8}
+.out-content h2{font-size:.9rem;color:var(--cyan);margin:12px 0 5px}
+.out-content h3{font-size:.82rem;color:var(--purple);margin:10px 0 4px}
+.out-content p{margin-bottom:6px}
+.out-content strong{color:var(--txt)}
+.out-content ul{padding-left:1.2em}
+.out-content li{margin:2px 0;color:var(--txt2)}
+/* DESIGN */
+.design-layout{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.upload-z{border:2px dashed var(--bdr2);border-radius:14px;min-height:200px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;background:var(--surf)}
+.upload-z:hover{border-color:var(--purple);background:rgba(123,79,255,.04)}
+.upload-ph{text-align:center;color:var(--txt3)}
+.upload-icon{font-size:2rem;margin-bottom:8px}
+.task-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:10px}
+.tb{padding:7px 8px;background:var(--bg2);border:1px solid var(--bdr);border-radius:7px;color:var(--txt2);cursor:pointer;font-size:.7rem;transition:all .2s;text-align:left}
+.tb:hover{border-color:var(--purple)}
+.tb.active{background:rgba(123,79,255,.1);border-color:var(--purple);color:var(--purple)}
+.analyze-btn{background:linear-gradient(135deg,var(--purple),var(--cyan));color:var(--bg);border:none;border-radius:8px;padding:11px;font-family:var(--font);font-weight:700;font-size:.78rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.result-card{background:var(--surf);border:1px solid var(--bdr);border-radius:14px;padding:16px;height:100%}
+.rc-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--bdr)}
+.rc-title{font-weight:700;font-size:.85rem}
+.copy-btn{background:var(--bg2);border:1px solid var(--bdr);color:var(--txt2);padding:5px 10px;border-radius:6px;font-size:.65rem;cursor:pointer}
+.analysis-text{font-size:.75rem;color:var(--txt2);line-height:1.8}
+.analysis-text h2{color:var(--purple);font-size:.82rem;margin:10px 0 4px}
+.analysis-text h3{color:var(--cyan);font-size:.75rem;margin:8px 0 3px}
+.analysis-text p{margin-bottom:5px}
+.analysis-text strong{color:var(--txt)}
+/* VIDEO */
+.video-layout{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vs-config{background:var(--surf);border:1px solid var(--bdr);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:11px}
+.vf-label{font-family:var(--mono);font-size:.55rem;color:var(--txt3);letter-spacing:2px;margin-bottom:4px;display:block}
+.vf-ta,.vf-in,.vf-sel{width:100%;background:var(--bg2);border:1px solid var(--bdr);border-radius:7px;padding:8px 10px;color:var(--txt);font-family:var(--font);font-size:.75rem;outline:none}
+.vf-ta{resize:none;line-height:1.6}
+.vf-ta:focus,.vf-in:focus,.vf-sel:focus{border-color:var(--pink)}
+.plat-btns{display:flex;flex-wrap:wrap;gap:5px}
+.pb{padding:4px 9px;background:var(--bg2);border:1px solid var(--bdr);border-radius:100px;color:var(--txt2);cursor:pointer;font-size:.65rem;transition:all .2s}
+.pb:hover,.pb.active{border-color:var(--pink);color:var(--pink);background:rgba(255,79,139,.08)}
+.gen-btn{background:linear-gradient(135deg,var(--pink),var(--red));color:white;border:none;border-radius:8px;padding:11px;font-family:var(--font);font-weight:700;font-size:.78rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 16px rgba(255,79,139,.25)}
+.script-panel{background:var(--surf);border:1px solid var(--bdr);border-radius:14px;padding:16px;overflow-y:auto}
+.sp-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+.sp-title{font-weight:700;font-size:.9rem}
+.sp-meta{font-family:var(--mono);font-size:.6rem;color:var(--txt3);margin-top:2px}
+.sp-copy{background:var(--bg2);border:1px solid var(--bdr);color:var(--txt2);padding:5px 10px;border-radius:6px;font-size:.65rem;cursor:pointer}
+.script-body{font-size:.75rem;line-height:1.8;color:var(--txt2)}
+.script-body h2{color:var(--pink);font-size:.82rem;margin:10px 0 4px}
+.script-body h3{color:var(--txt);font-size:.75rem;margin:8px 0 3px}
+.script-body p{margin-bottom:5px}
+.script-body strong{color:var(--txt)}
+.ts{font-family:var(--mono);font-size:.65rem;color:var(--pink);background:rgba(255,79,139,.1);padding:1px 5px;border-radius:3px}
+/* SOCIAL */
+.social-layout{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sh-config{background:var(--surf);border:1px solid var(--bdr);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:11px}
+.plat-sel{display:flex;flex-direction:column;gap:4px}
+.ps-btn{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:7px;background:var(--bg2);border:1px solid var(--bdr);cursor:pointer;font-size:.72rem;color:var(--txt2);transition:all .2s}
+.ps-btn:hover{border-color:var(--ps-color)}
+.ps-btn.sel{background:color-mix(in srgb,var(--ps-color) 10%,transparent);border-color:var(--ps-color);color:var(--txt)}
+.ps-check{color:var(--ps-color);margin-left:auto;font-weight:700}
+.tone-pills{display:flex;flex-wrap:wrap;gap:4px}
+.tone-pill{padding:4px 10px;background:var(--bg2);border:1px solid var(--bdr);border-radius:100px;color:var(--txt2);cursor:pointer;font-size:.65rem;transition:all .2s}
+.tone-pill:hover,.tone-pill.active{border-color:var(--green);color:var(--green);background:rgba(0,255,148,.08)}
+.sh-gen{background:linear-gradient(135deg,var(--green),#00B87A);color:var(--bg);border:none;border-radius:8px;padding:11px;font-family:var(--font);font-weight:700;font-size:.78rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 16px rgba(0,255,148,.2)}
+.social-out{background:var(--surf);border:1px solid var(--bdr);border-radius:14px;padding:16px;overflow-y:auto}
+.so-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.so-title{font-weight:700;font-size:.9rem}
+.plat-tabs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}
+.pt-btn{padding:4px 10px;background:var(--bg2);border:1px solid var(--bdr);border-radius:100px;color:var(--txt2);cursor:pointer;font-size:.65rem;transition:all .2s}
+.pt-btn:hover,.pt-btn.active{border-color:var(--pt-color);color:var(--pt-color);background:color-mix(in srgb,var(--pt-color) 8%,transparent)}
+.so-content{font-size:.75rem;line-height:1.8;color:var(--txt2)}
+.so-content h2{font-size:.85rem;color:var(--green);margin:10px 0 4px}
+.so-content h3{font-size:.78rem;color:var(--txt);margin:8px 0 3px}
+.so-content p{margin-bottom:5px}
+.so-content strong{color:var(--txt)}
+/* ANIMS */
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes stream{0%{opacity:.3}100%{opacity:1}}
+.fade-in{animation:fadeIn .3s ease}
+.typing-cur{display:inline-block;width:2px;height:12px;background:var(--cyan);animation:pulse .8s infinite;vertical-align:middle;margin-left:2px}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="logo">
+    <div class="logo-m">M</div>
+    <div>
+      <div class="logo-text">Marketing</div>
+      <div class="logo-sub">OS</div>
+    </div>
+  </div>
+  <div class="nav-label">WORKSPACES</div>
+  <div class="nav" id="nav"></div>
+  <div class="sf">
+    <div class="api-pill">
+      <div class="api-dot"></div>
+      <span class="api-txt">API Connected</span>
+    </div>
+    <span class="claude-badge">Powered by Claude Sonnet 4</span>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="topbar-title">Command Center</div>
+    <div class="topbar-badges">
+      <span class="badge badge-green">● 8 Agents Online</span>
+      <span class="badge badge-cyan">◈ Vision Active</span>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="panel active" id="panel-dashboard">
+    <div class="hero">
+      <div class="hero-badge"><span style="width:5px;height:5px;background:var(--green);border-radius:50%;display:inline-block;animation:pulse 2s infinite"></span> All Systems Operational</div>
+      <div class="hero-title">Marketing <span class="grad">Operating System</span></div>
+      <p class="hero-sub">Your AI-powered command center. Orchestrate campaigns, create content, design assets, and produce videos — driven by 8 specialist Claude agents.</p>
+      <div class="hero-btns">
+        <button class="btn-p" onclick="switchPanel('orchestrate')">◉ Launch Campaign Builder</button>
+        <button class="btn-s" onclick="switchPanel('chat')">◈ Chat with Agents</button>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-val" style="color:var(--cyan)">8</div><div class="stat-unit" style="color:var(--cyan)">specialists</div><div class="stat-lbl">AI Agents Ready</div></div>
+      <div class="stat"><div class="stat-val" style="color:var(--purple)">6</div><div class="stat-unit" style="color:var(--purple)">studios</div><div class="stat-lbl">Capabilities</div></div>
+      <div class="stat"><div class="stat-val" style="color:var(--pink)">S4</div><div class="stat-unit" style="color:var(--pink)">claude</div><div class="stat-lbl">Model</div></div>
+      <div class="stat"><div class="stat-val" style="color:var(--green)">Live</div><div class="stat-unit" style="color:var(--green)">image AI</div><div class="stat-lbl">Vision</div></div>
+    </div>
+    <div class="sec-hdr"><div class="sec-title">Your Agent Team</div><div class="sec-sub">8 specialists, orchestrated by your CMO</div></div>
+    <div class="agents" id="agents-grid"></div>
+    <div class="sec-hdr" style="margin-top:4px"><div class="sec-title">Capabilities</div></div>
+    <div class="feats" id="feats-grid"></div>
+  </div>
+
+  <!-- CHAT -->
+  <div class="panel" id="panel-chat">
+    <div class="chat-agents" id="chat-agents"></div>
+    <div class="chat-box">
+      <div class="chat-hdr" id="chat-hdr">
+        <div class="chat-emoji" id="chat-emoji">🎯</div>
+        <div>
+          <div class="chat-name" id="chat-name">Chief Marketing Officer</div>
+          <div class="chat-status"><span class="live-dot"></span> Online — Ready to help</div>
+        </div>
+      </div>
+      <div class="msgs" id="msgs">
+        <div class="msg-a fade-in">
+          <div class="msg-av" style="background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.3)">🎯</div>
+          <div class="bubble">
+            <strong>Chief Marketing Officer</strong>
+            <p>Hello! I'm your CMO. Brief me on your campaign goals and I'll orchestrate the team to deliver. What are we working on today?</p>
+          </div>
+        </div>
+      </div>
+      <div class="chat-inp">
+        <div class="inp-row">
+          <button class="img-btn" title="Attach image">🖼</button>
+          <input class="txt-inp" id="chat-input" placeholder="Ask your CMO anything..." onkeydown="handleChatKey(event)"/>
+          <button class="send" onclick="sendChat()">↑</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CAMPAIGN -->
+  <div class="panel" id="panel-orchestrate">
+    <div class="camp-layout">
+      <div class="camp-config">
+        <div>
+          <div class="cf-label">CAMPAIGN BRIEF</div>
+          <textarea class="brief-ta" id="brief-input" rows="5" placeholder="Describe your campaign, product, goals, target audience...">Launch our new SaaS productivity tool targeting remote teams. Key differentiator: AI-powered task prioritization. Budget: $50K. Goal: 500 signups in 30 days.</textarea>
+        </div>
+        <div>
+          <div class="cf-label">SELECT YOUR TEAM</div>
+          <div class="agent-toggles" id="agent-toggles"></div>
+        </div>
+        <button class="launch" onclick="runCampaign()">◉ Launch Campaign</button>
+      </div>
+      <div class="camp-out">
+        <div class="out-tabs" id="out-tabs"></div>
+        <div class="out-body" id="out-body">
+          <div id="out-panel-orchestrator" class="out-panel">
+            <div class="out-hdr">
+              <span style="font-size:1.2rem">🎯</span>
+              <span class="out-name" style="color:var(--cyan)">Chief Marketing Officer</span>
+              <span style="font-size:.6rem;color:var(--green);font-family:var(--mono)">✓ complete</span>
+            </div>
+            <div class="out-content" id="cmo-content"></div>
+          </div>
+          <div id="out-panel-content" class="out-panel" style="display:none">
+            <div class="out-hdr"><span style="font-size:1.2rem">📝</span><span class="out-name" style="color:var(--purple)">Content Strategist</span><span style="font-size:.6rem;color:var(--green);font-family:var(--mono)">✓ complete</span></div>
+            <div class="out-content" id="content-content"></div>
+          </div>
+          <div id="out-panel-copywriter" class="out-panel" style="display:none">
+            <div class="out-hdr"><span style="font-size:1.2rem">✍️</span><span class="out-name" style="color:var(--pink)">Copywriter</span><span style="font-size:.6rem;color:var(--green);font-family:var(--mono)">✓ complete</span></div>
+            <div class="out-content" id="copy-content"></div>
+          </div>
+          <div id="out-panel-social" class="out-panel" style="display:none">
+            <div class="out-hdr"><span style="font-size:1.2rem">📱</span><span class="out-name" style="color:var(--green)">Social Media Manager</span><span style="font-size:.6rem;color:var(--green);font-family:var(--mono)">✓ complete</span></div>
+            <div class="out-content" id="social-content"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DESIGN -->
+  <div class="panel" id="panel-design">
+    <div class="design-layout">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="upload-z" id="upload-zone" onclick="simulateUpload()">
+          <div class="upload-ph" id="upload-ph">
+            <div class="upload-icon">🖼</div>
+            <div style="font-size:.8rem;font-weight:600;margin-bottom:3px">Drop image or click to upload</div>
+            <div style="font-size:.65rem;color:var(--txt3)">PNG, JPG, WebP up to 20MB</div>
+          </div>
+        </div>
+        <div>
+          <div class="cf-label">ANALYSIS TYPE</div>
+          <div class="task-grid">
+            <button class="tb active" onclick="selectTask(this)">Brand Analysis</button>
+            <button class="tb" onclick="selectTask(this)">Social Ready?</button>
+            <button class="tb" onclick="selectTask(this)">Ad Creative Review</button>
+            <button class="tb" onclick="selectTask(this)">Color Palette</button>
+            <button class="tb" onclick="selectTask(this)">Redesign Brief</button>
+            <button class="tb" onclick="selectTask(this)">Competitor Analysis</button>
+          </div>
+        </div>
+        <button class="analyze-btn" onclick="runAnalysis()">🔍 Analyze with Brand Designer AI</button>
+      </div>
+      <div class="result-card">
+        <div class="rc-hdr">
+          <span class="rc-title">🎨 Design Analysis</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <div class="analysis-text" id="design-result">
+          <h2>Brand Identity Assessment</h2>
+          <p>Upload an image to receive a comprehensive AI brand design analysis from your Brand Designer specialist.</p>
+          <h3>What you'll get:</h3>
+          <p><strong>Visual Identity Score</strong> — Comprehensive rating of design elements</p>
+          <p><strong>Color Psychology</strong> — Hex codes, emotional associations, palette harmony</p>
+          <p><strong>Typography Review</strong> — Font pairing, hierarchy, readability</p>
+          <p><strong>Composition Analysis</strong> — Layout, visual flow, focal points</p>
+          <p><strong>Brand Consistency</strong> — Alignment with target audience expectations</p>
+          <p><strong>Actionable Improvements</strong> — Specific, prioritized recommendations</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIDEO -->
+  <div class="panel" id="panel-video">
+    <div class="video-layout">
+      <div class="vs-config">
+        <div><label class="vf-label">VIDEO TOPIC</label><textarea class="vf-ta" rows="3" placeholder="What's your video about?">5 AI tools every marketer needs in 2025 — quick value-packed Reel</textarea></div>
+        <div><label class="vf-label">BRAND / PRODUCT</label><input class="vf-in" value="MarketingOS"/></div>
+        <div>
+          <label class="vf-label">PLATFORM</label>
+          <div class="plat-btns">
+            <button class="pb active">Instagram Reels</button>
+            <button class="pb">TikTok</button>
+            <button class="pb">YouTube Shorts</button>
+            <button class="pb">LinkedIn Video</button>
+            <button class="pb">YouTube Long-form</button>
+            <button class="pb">Twitter/X</button>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div><label class="vf-label">DURATION</label><select class="vf-sel"><option>60 seconds</option><option>30 seconds</option><option>90 seconds</option><option>3 minutes</option></select></div>
+          <div><label class="vf-label">STYLE</label><select class="vf-sel"><option>Educational / Tutorial</option><option>Entertainment</option><option>Product Demo</option></select></div>
+        </div>
+        <button class="gen-btn" onclick="runVideoScript()">🎬 Generate Production Package</button>
+      </div>
+      <div class="script-panel">
+        <div class="sp-hdr">
+          <div><div class="sp-title">🎬 Production Package</div><div class="sp-meta">Instagram Reels · 60 seconds · Educational</div></div>
+          <button class="sp-copy">Copy Script</button>
+        </div>
+        <div class="script-body" id="script-body">
+          <h2>🪝 Hook (0:00 – 0:03)</h2>
+          <p><span class="ts">[0:00]</span> <strong>ON SCREEN:</strong> You're still doing marketing manually?!</p>
+          <p>Open with a zoomed-in shot of a cluttered screen — tabs everywhere, stressed look — then CUT to calm, one-tool setup.</p>
+          <h2>📜 Full Script</h2>
+          <p><span class="ts">[0:03]</span> "Five AI tools that actually save marketers hours every week. Let's go."</p>
+          <p><span class="ts">[0:07]</span> "Number one — MarketingOS. One prompt, eight AI agents working in parallel on your campaign."</p>
+          <p><span class="ts">[0:14]</span> "Number two — Claude for copy. Briefs, emails, landing pages — ten times faster."</p>
+          <p><span class="ts">[0:21]</span> "Number three — Notion AI for your content calendar. Never miss a post again."</p>
+          <h2>🎥 Shot List</h2>
+          <p><strong>Shot 1:</strong> Talking head, centered frame, shallow depth of field, clean background</p>
+          <p><strong>Shot 2:</strong> Screen recording of MarketingOS dashboard — agents running in real time</p>
+          <p><strong>Shot 3:</strong> Text overlay animation showing tool names with satisfying pop-in</p>
+          <h2>🎵 Music Mood</h2>
+          <p>Upbeat lo-fi / tech-forward. BPM 95–110. Builds energy through the list, peaks at CTA.</p>
+          <h2>📣 CTA</h2>
+          <p>"Link in bio — try MarketingOS free. Comment your #1 marketing pain point 👇"</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOCIAL -->
+  <div class="panel" id="panel-social">
+    <div class="social-layout">
+      <div class="sh-config">
+        <div><div class="cf-label">TOPIC / CAMPAIGN</div><textarea class="vf-ta" rows="3">Launch of MarketingOS — AI agent team for marketers. Highlighting the 8-agent orchestration feature.</textarea></div>
+        <div><div class="cf-label">BRAND</div><input class="vf-in" value="MarketingOS"/></div>
+        <div>
+          <div class="cf-label">PLATFORMS (4 selected)</div>
+          <div class="plat-sel" id="plat-sel"></div>
+        </div>
+        <div>
+          <div class="cf-label">TONE</div>
+          <div class="tone-pills" id="tone-pills"></div>
+        </div>
+        <button class="sh-gen" onclick="runSocial()">◌ Generate for 4 Platforms</button>
+      </div>
+      <div class="social-out">
+        <div class="so-hdr">
+          <div class="so-title">◌ Social Content Package</div>
+          <button class="copy-btn">Copy All</button>
+        </div>
+        <div class="plat-tabs" id="plat-tabs"></div>
+        <div class="so-content" id="so-content">
+          <h2>📸 Instagram</h2>
+          <p><strong>Caption:</strong> The future of marketing just dropped. 🎯<br>
+          8 AI specialists. One brief. Your entire campaign — done.<br><br>
+          Meet MarketingOS: brief your CMO agent, and watch your content strategist, copywriter, social media manager, SEO specialist, and video producer all work in parallel. Real-time. Live streaming output.<br><br>
+          This isn't AI-assisted marketing. This is AI-orchestrated marketing. 🚀<br><br>
+          Drop a 🔥 if you want to try it free.</p>
+          <p><strong>Hashtags:</strong> #MarketingOS #AIMarketing #ContentMarketing #MarketingTools #DigitalMarketing #AIAgents</p>
+          <p><strong>Post time:</strong> Tuesday 10am or Thursday 7pm EAT</p>
+          <h2>💼 LinkedIn</h2>
+          <p><strong>Post:</strong> We built an 8-agent AI marketing team that works in parallel.<br><br>
+          Brief the CMO → the entire team executes simultaneously:<br>
+          📝 Content Strategist → editorial calendar + content pillars<br>
+          ✍️ Copywriter → headlines, email sequences, landing pages<br>
+          📱 Social Media Manager → platform-native posts for 7 channels<br>
+          🎨 Brand Designer → visual identity briefs and design direction<br>
+          📊 Analytics Expert → KPIs, measurement frameworks, A/B tests<br>
+          🔍 SEO Specialist → keyword strategy and on-page optimization<br>
+          🎬 Video Producer → scripts, shot lists, storyboards<br><br>
+          Full campaign. One prompt. Try MarketingOS free → link in comments.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<script>
+const NAV=[
+  {id:'dashboard',label:'Command Center',icon:'⌬',desc:'Overview & KPIs'},
+  {id:'chat',label:'Agent Chat',icon:'◈',desc:'Talk to any agent'},
+  {id:'orchestrate',label:'Campaign Builder',icon:'◉',desc:'Multi-agent campaigns'},
+  {id:'design',label:'Design Studio',icon:'◎',desc:'Visual & brand work'},
+  {id:'video',label:'Video Studio',icon:'▶',desc:'Scripts & storyboards'},
+  {id:'social',label:'Social Hub',icon:'◌',desc:'All platforms at once'},
+];
+const AGENTS=[
+  {id:'orchestrator',name:'Chief Marketing Officer',emoji:'🎯',role:'Primary Orchestrator',color:'#00D4FF',desc:'Strategy & delegation'},
+  {id:'content',name:'Content Strategist',emoji:'📝',role:'Content Strategy',color:'#7B4FFF',desc:'Editorial calendars'},
+  {id:'copywriter',name:'Copywriter',emoji:'✍️',role:'Copy & Messaging',color:'#FF4F8B',desc:'Headlines, ads, email'},
+  {id:'social',name:'Social Media Manager',emoji:'📱',role:'Social Platforms',color:'#00FF94',desc:'All 7 platforms'},
+  {id:'designer',name:'Brand Designer',emoji:'🎨',role:'Visual Design',color:'#FFB347',desc:'Creative direction'},
+  {id:'analytics',name:'Analytics Expert',emoji:'📊',role:'Data & KPIs',color:'#F5C842',desc:'Metrics & A/B tests'},
+  {id:'seo',name:'SEO Specialist',emoji:'🔍',role:'Search & Growth',color:'#00D4FF',desc:'Keywords & ranking'},
+  {id:'video',name:'Video Producer',emoji:'🎬',role:'Video & Multimedia',color:'#FF3D5A',desc:'Scripts & storyboards'},
+];
+const CHAT_AGENTS=[
+  {id:'orchestrator',emoji:'🎯',name:'CMO',color:'#00D4FF'},
+  {id:'content',emoji:'📝',name:'Content',color:'#7B4FFF'},
+  {id:'copywriter',emoji:'✍️',name:'Copy',color:'#FF4F8B'},
+  {id:'social',emoji:'📱',name:'Social',color:'#00FF94'},
+  {id:'designer',emoji:'🎨',name:'Designer',color:'#FFB347'},
+  {id:'seo',emoji:'🔍',name:'SEO',color:'#00D4FF'},
+  {id:'video',emoji:'🎬',name:'Video',color:'#FF3D5A'},
+];
+const FEATS=[
+  {icon:'◉',title:'Campaign Builder',desc:'Brief → full campaign with all deliverables in parallel',view:'orchestrate',color:'#00D4FF'},
+  {icon:'◎',title:'Design Studio',desc:'Upload images for AI brand analysis',view:'design',color:'#7B4FFF'},
+  {icon:'▶',title:'Video Studio',desc:'Full production packages for any platform',view:'video',color:'#FF4F8B'},
+  {icon:'◌',title:'Social Hub',desc:'Platform-native content for all channels at once',view:'social',color:'#00FF94'},
+  {icon:'◈',title:'Agent Chat',desc:'Direct conversation with any specialist agent',view:'chat',color:'#F5C842'},
+];
+const PLATFORMS=[
+  {id:'instagram',name:'Instagram',emoji:'📸',color:'#E1306C'},
+  {id:'tiktok',name:'TikTok',emoji:'🎵',color:'#00F2EA'},
+  {id:'linkedin',name:'LinkedIn',emoji:'💼',color:'#0A66C2'},
+  {id:'twitter',name:'Twitter/X',emoji:'🐦',color:'#1DA1F2'},
+  {id:'facebook',name:'Facebook',emoji:'👥',color:'#1877F2'},
+  {id:'youtube',name:'YouTube',emoji:'▶️',color:'#FF0000'},
+];
+const TONES=['Professional','Casual & Friendly','Witty & Humorous','Inspirational','Bold & Direct'];
+let activeChat='orchestrator',selectedAgents=['content','copywriter','social'],activeTone='Professional',selectedPlats=['instagram','linkedin','twitter','tiktok'];
+
+function init(){
+  // NAV
+  const nav=document.getElementById('nav');
+  NAV.forEach(n=>{
+    const b=document.createElement('button');
+    b.className='ni'+(n.id==='dashboard'?' active':'');
+    b.id='nav-'+n.id;
+    b.innerHTML=`<span class="ni-icon">${n.icon}</span><div class="ni-text"><span class="ni-name">${n.label}</span><span class="ni-desc">${n.desc}</span></div>${n.id==='dashboard'?'<span class="dot"></span>':''}`;
+    b.onclick=()=>switchPanel(n.id);
+    nav.appendChild(b);
+  });
+  // AGENTS GRID
+  const ag=document.getElementById('agents-grid');
+  AGENTS.forEach(a=>{
+    const d=document.createElement('div');
+    d.className='ac';d.style.setProperty('--ac-color',a.color);
+    d.innerHTML=`<div class="ac-emoji">${a.emoji}</div><div class="ac-name">${a.name}</div><div class="ac-role" style="color:${a.color}">${a.role}</div><div class="ac-desc">${a.desc}</div>`;
+    ag.appendChild(d);
+  });
+  // FEATS
+  const fg=document.getElementById('feats-grid');
+  FEATS.forEach(f=>{
+    const d=document.createElement('div');
+    d.className='fc';d.style.setProperty('--fc-color',f.color);
+    d.innerHTML=`<div class="fc-icon" style="color:${f.color}">${f.icon}</div><div class="fc-title">${f.title}</div><div class="fc-desc">${f.desc}</div><div class="fc-arrow" style="color:${f.color}">→</div>`;
+    d.onclick=()=>switchPanel(f.view);
+    fg.appendChild(d);
+  });
+  // CHAT AGENTS
+  const ca=document.getElementById('chat-agents');
+  CHAT_AGENTS.forEach(a=>{
+    const b=document.createElement('button');
+    b.className='ca-btn'+(a.id===activeChat?' active':'');
+    b.id='ca-'+a.id;b.style.setProperty('--ca-color',a.color);
+    b.innerHTML=`<span>${a.emoji}</span><span>${a.name}</span>`;
+    b.onclick=()=>switchChatAgent(a);
+    ca.appendChild(b);
+  });
+  // AGENT TOGGLES
+  const at=document.getElementById('agent-toggles');
+  AGENTS.filter(a=>a.id!=='orchestrator').forEach(a=>{
+    const b=document.createElement('button');
+    b.className='at'+(selectedAgents.includes(a.id)?' sel':'');
+    b.id='at-'+a.id;b.style.setProperty('--at-color',a.color);
+    b.innerHTML=`<span>${a.emoji}</span><span style="flex:1">${a.name}</span><span style="color:${a.color};margin-left:auto">${selectedAgents.includes(a.id)?'✓':'+'}</span>`;
+    b.onclick=()=>toggleAgent(a.id,b,a.color);
+    at.appendChild(b);
+  });
+  // OUT TABS
+  buildOutTabs();
+  // PLAT SEL
+  const ps=document.getElementById('plat-sel');
+  PLATFORMS.forEach(p=>{
+    const b=document.createElement('button');
+    b.className='ps-btn'+(selectedPlats.includes(p.id)?' sel':'');
+    b.id='ps-'+p.id;b.style.setProperty('--ps-color',p.color);
+    b.innerHTML=`<span>${p.emoji}</span><span style="flex:1;font-weight:600">${p.name}</span>${selectedPlats.includes(p.id)?'<span class="ps-check">✓</span>':''}`;
+    b.onclick=()=>togglePlat(p.id,b,p.color);
+    ps.appendChild(b);
+  });
+  // TONE PILLS
+  const tp=document.getElementById('tone-pills');
+  TONES.forEach(t=>{
+    const b=document.createElement('button');
+    b.className='tone-pill'+(t===activeTone?' active':'');
+    b.textContent=t;b.onclick=()=>{activeTone=t;document.querySelectorAll('.tone-pill').forEach(x=>x.classList.remove('active'));b.classList.add('active')};
+    tp.appendChild(b);
+  });
+  // PLAT TABS
+  buildPlatTabs();
+  // Init campaign output
+  initCampaignOutput();
+}
+
+function switchPanel(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n=>{n.classList.remove('active');n.querySelectorAll('.dot').forEach(d=>d.remove())});
+  const panel=document.getElementById('panel-'+id);
+  if(panel)panel.classList.add('active');
+  const nav=document.getElementById('nav-'+id);
+  if(nav){nav.classList.add('active');if(!nav.querySelector('.dot')){const d=document.createElement('span');d.className='dot';nav.appendChild(d)}}
+  const titles={dashboard:'Command Center',chat:'Agent Chat',orchestrate:'Campaign Builder',design:'Design Studio',video:'Video Studio',social:'Social Hub'};
+  document.getElementById('topbar-title').textContent=titles[id]||id;
+}
+window.switchPanel=switchPanel;
+
+function switchChatAgent(a){
+  activeChat=a.id;
+  document.querySelectorAll('.ca-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('ca-'+a.id).classList.add('active');
+  document.getElementById('chat-emoji').textContent=a.emoji;
+  document.getElementById('chat-name').textContent=AGENTS.find(x=>x.id===a.id)?.name||a.name;
+  const msgs=document.getElementById('msgs');
+  msgs.innerHTML=`<div class="msg-a fade-in"><div class="msg-av" style="background:${a.color}20;border:1px solid ${a.color}40">${a.emoji}</div><div class="bubble"><strong>${AGENTS.find(x=>x.id===a.id)?.name}</strong><p>Hi! I'm your ${AGENTS.find(x=>x.id===a.id)?.role}. How can I help you today?</p></div></div>`;
+}
+
+function handleChatKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat()}}
+
+const CHAT_RESPONSES={
+  orchestrator:["Great question. Here's my strategic recommendation: First, we need to identify our core audience segments. Then we'll assign content creation to the Content Strategist, copy to our Copywriter, and platform execution to Social Media. I'll coordinate the timeline and ensure brand consistency across all touchpoints.","I'll create a comprehensive campaign strategy. Starting with market analysis, then briefing each specialist agent on their deliverables. Expected timeline: 2 weeks to launch with full content calendar ready."],
+  content:["I'd recommend building 5 content pillars: Educational, Behind-the-Scenes, Social Proof, Product Features, and Community. Each pillar should have 3–5 formats — blog posts, Reels, carousels, and long-form videos. Here's a 30-day editorial calendar structure...","Your content strategy should lead with educational value. Position your brand as the #1 resource for your niche. Blog 3x/week, Reels daily, LinkedIn 5x/week. Monthly themes keep everything cohesive."],
+  copywriter:["Here are 5 headline variations:\n1. 'Stop wasting hours on marketing — let AI do the heavy lifting'\n2. 'Your entire marketing team, powered by AI'\n3. 'One brief. Eight AI agents. Complete campaign.'\n4. 'Finally, marketing that runs itself'\n5. 'The CMO in your pocket'","For your email subject line I'd go with: '🎯 Your campaign is ready (we built it while you slept)' — curiosity + social proof + emoji for open rate boost. Open rate target: 35%+."],
+  social:["For Instagram: Post at 7am or 7pm EAT. Use Reels for reach, carousels for saves. Lead with a strong hook in the first frame. For LinkedIn: post Tuesday–Thursday mornings. Long-form performs well. For TikTok: post 3x/day, hook in first 2 seconds is non-negotiable.","Here's your content mix: 40% educational, 30% entertaining, 20% promotional, 10% UGC/community. For hashtags, use 3–5 niche hashtags rather than mass ones. Engagement rate target: 3–5%."],
+  designer:["Your brand color palette analysis: Primary — trust-building deep navy works well. Accent — your teal is energetic and modern. I'd add a warm gold for premium positioning. Typography recommendation: Syne for headers (authority), Cabinet Grotesk for body (approachable).","Visual identity score: 7.5/10. Strengths — consistent color usage, clean typography. Improvements needed — more whitespace in layouts, stronger logo placement hierarchy, and a defined icon system for consistency across touchpoints."],
+  seo:["Target keyword cluster: 'AI marketing tools' (5.4K/mo), 'marketing automation software' (12K/mo), 'AI content creation' (8.1K/mo). Quick win: create a comparison page targeting '[competitor] alternative' — commercial intent, lower competition, 30-day ranking potential.","On-page SEO audit: your title tag should include your primary keyword in the first 60 characters. H1 should be unique per page. Add FAQ schema for featured snippet opportunities. Internal linking between related content increases crawl depth."],
+  video:["Here's your 60-second Reel script:\n[0:00] Hook: 'I built an AI marketing team in 5 minutes'\n[0:05] Problem: Show the chaos of manual marketing\n[0:15] Solution: Reveal the platform\n[0:30] Demo: Live campaign generation\n[0:50] CTA: 'Link in bio — try it free'","For your TikTok strategy: Post at 9am, 12pm, and 7pm EAT. Use trending sounds but keep them as background. Your hook needs to be visual AND spoken simultaneously. Text overlays should be readable in 0.5 seconds. Target 15–30 second videos for max completion rate."],
+};
+
+let isTyping=false;
+function sendChat(){
+  if(isTyping)return;
+  const inp=document.getElementById('chat-input');
+  const text=inp.value.trim();
+  if(!text)return;
+  const msgs=document.getElementById('msgs');
+  msgs.innerHTML+=`<div class="msg-u fade-in"><div class="bubble u"><p>${text}</p></div></div>`;
+  inp.value='';
+  msgs.scrollTop=msgs.scrollHeight;
+  isTyping=true;
+  setTimeout(()=>{
+    const agent=AGENTS.find(a=>a.id===activeChat)||AGENTS[0];
+    const responses=CHAT_RESPONSES[activeChat]||CHAT_RESPONSES.orchestrator;
+    const response=responses[Math.floor(Math.random()*responses.length)];
+    const div=document.createElement('div');
+    div.className='msg-a fade-in';
+    div.innerHTML=`<div class="msg-av" style="background:${agent.color}20;border:1px solid ${agent.color}40">${agent.emoji}</div><div class="bubble"><strong>${agent.name}</strong><p id="stream-msg"></p></div>`;
+    msgs.appendChild(div);
+    msgs.scrollTop=msgs.scrollHeight;
+    streamText('stream-msg',response,()=>{isTyping=false});
+  },600);
+}
+window.sendChat=sendChat;
+
+function streamText(id,text,cb){
+  const el=document.getElementById(id);
+  if(!el){if(cb)cb();return;}
+  let i=0;
+  el.innerHTML='<span class="typing-cur"></span>';
+  const iv=setInterval(()=>{
+    if(i<text.length){el.textContent=text.slice(0,++i);el.innerHTML+=i<text.length?'<span class="typing-cur"></span>':'';document.getElementById('msgs')?.scrollTo({top:99999,behavior:'smooth'});}
+    else{clearInterval(iv);if(cb)cb();}
+  },12);
+}
+
+function toggleAgent(id,btn,color){
+  if(selectedAgents.includes(id)){selectedAgents=selectedAgents.filter(a=>a!==id);btn.classList.remove('sel');btn.querySelector('span:last-child').textContent='+';btn.querySelector('span:last-child').style.color=color;}
+  else{selectedAgents.push(id);btn.classList.add('sel');btn.querySelector('span:last-child').textContent='✓';btn.querySelector('span:last-child').style.color=color;}
+  buildOutTabs();
+}
+
+function buildOutTabs(){
+  const tabs=document.getElementById('out-tabs');
+  if(!tabs)return;
+  const all=[{id:'orchestrator',name:'CMO',emoji:'🎯',color:'#00D4FF'},...AGENTS.filter(a=>selectedAgents.includes(a.id)).map(a=>({...a,name:a.name.split(' ')[0]}))];
+  tabs.innerHTML=all.map((a,i)=>`<button class="ot${i===0?' active':''}" id="ot-${a.id}" style="--ot-color:${a.color}" onclick="switchOutTab('${a.id}')">${a.emoji} ${a.name} <span class="ot-done">✓</span></button>`).join('');
+}
+
+function switchOutTab(id){
+  document.querySelectorAll('.ot').forEach(t=>t.classList.remove('active'));
+  document.getElementById('ot-'+id)?.classList.add('active');
+  document.querySelectorAll('.out-panel').forEach(p=>p.style.display='none');
+  document.getElementById('out-panel-'+id)?.style.setProperty('display','block');
+}
+window.switchOutTab=switchOutTab;
+
+function initCampaignOutput(){
+  document.getElementById('cmo-content').innerHTML=`<h2>🎯 Campaign Strategy: SaaS Productivity Tool Launch</h2><p><strong>Objective:</strong> 500 signups in 30 days with a $50K budget across paid and organic channels.</p><h3>Strategic Pillars</h3><p><strong>1. Problem-First Messaging</strong> — Lead with the pain of disorganized remote work, not the product features.</p><p><strong>2. Social Proof Velocity</strong> — Onboard 10 beta users in week 1 for immediate testimonials and UGC.</p><p><strong>3. Content-Led Acquisition</strong> — 70% organic (SEO + social) / 30% paid (LinkedIn + Google) split.</p><h3>30-Day Roadmap</h3><p><strong>Week 1:</strong> Brand launch, hero video, LinkedIn organic push, beta outreach</p><p><strong>Week 2:</strong> Content calendar live, paid ads launch, email sequence active</p><p><strong>Week 3:</strong> Case studies published, retargeting live, mid-point optimization</p><p><strong>Week 4:</strong> Push final CTA, referral activation, month-end sprint</p>`;
+  document.getElementById('content-content').innerHTML=`<h2>📝 Content Strategy & Editorial Calendar</h2><p><strong>Content Pillars (5):</strong></p><ul><li><strong>Productivity Science</strong> — Research-backed tips for remote teams</li><li><strong>AI & Future of Work</strong> — Thought leadership positioning</li><li><strong>Customer Stories</strong> — Real transformations and results</li><li><strong>Product Demos</strong> — Feature reveals and use-case walkthroughs</li><li><strong>Behind the Build</strong> — Founder story, transparency, authenticity</li></ul><p><strong>Volume:</strong> Blog 3×/week · LinkedIn 5×/week · Instagram 7×/week · TikTok daily</p>`;
+  document.getElementById('copy-content').innerHTML=`<h2>✍️ Copy & Messaging Framework</h2><h3>Hero Headline Options</h3><p>A: "Your remote team deserves better than spreadsheets"</p><p>B: "AI-powered task prioritization for teams that ship"</p><p>C: "Stop managing chaos. Start shipping work."</p><h3>Email Subject Lines (Welcome Sequence)</h3><p>Email 1: "You're in 🎯 — here's what happens next"</p><p>Email 2: "The #1 mistake remote teams make (and how to fix it)"</p><p>Email 3: "Your team's first week with AI prioritization"</p>`;
+  document.getElementById('social-content').innerHTML=`<h2>📱 Social Media Strategy</h2><h3>Instagram</h3><p><strong>Hook post:</strong> "We built an AI that tells your team what to work on next. 🤯" + Carousel breaking down 5 features. Post Tuesday 9am EAT.</p><h3>LinkedIn</h3><p>Founder story post: "We built this because our remote team was drowning in Slack messages. Here's what we learned..." Long-form, no images, 8–12 lines. Post Monday 7am.</p><h3>TikTok</h3><p>3-part series: "Day in the life of a remote team WITHOUT AI prioritization vs WITH." Trending sound, text overlay heavy, 30-second cuts.</p>`;
+}
+
+function runCampaign(){
+  const brief=document.getElementById('brief-input').value;
+  if(!brief)return;
+  buildOutTabs();
+  initCampaignOutput();
+  switchOutTab('orchestrator');
+}
+window.runCampaign=runCampaign;
+
+function selectTask(btn){document.querySelectorAll('.tb').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+window.selectTask=selectTask;
+
+let uploadDone=false;
+function simulateUpload(){
+  if(uploadDone)return;
+  const zone=document.getElementById('upload-zone');
+  zone.innerHTML=`<div style="text-align:center;color:var(--txt2)"><div style="font-size:2rem;margin-bottom:6px">🖼</div><div style="font-size:.75rem;font-weight:600;color:var(--txt)">brand_identity_2025.png</div><div style="font-size:.65rem;color:var(--txt3);margin-top:3px">1.2 MB · ready to analyze</div></div>`;
+  zone.style.borderColor='var(--purple)';
+  zone.style.background='rgba(123,79,255,.05)';
+  uploadDone=true;
+}
+window.simulateUpload=simulateUpload;
+
+function runAnalysis(){
+  const r=document.getElementById('design-result');
+  r.innerHTML='<p style="color:var(--txt3);font-family:var(--mono);font-size:.65rem">Analyzing with Brand Designer AI<span class="typing-cur"></span></p>';
+  setTimeout(()=>{
+    r.innerHTML=`<h2>Brand Identity Score: 8.2 / 10</h2><p><strong>Overall Assessment:</strong> Strong visual foundation with room for refinement. The design communicates professionalism and tech-forward positioning effectively.</p><h3>Color Analysis</h3><p><strong>Primary:</strong> Deep navy #0D1117 — excellent trust signal for B2B SaaS. <strong>Accent:</strong> Cyan #00D4FF — energetic, modern, differentiating. <strong>Missing:</strong> A warm tone (gold or amber) would add premium depth.</p><h3>Typography</h3><p>Display font creates strong hierarchy. Body font is clean but generic — consider Cabinet Grotesk or Plus Jakarta Sans for more character. Mono accents are a nice tech touch.</p><h3>Top 3 Improvements</h3><p>1. Increase whitespace by 20% in the hero section — breathing room signals confidence</p><p>2. Add a subtle grid/texture background to differentiate from competitors</p><p>3. Create a defined icon system — currently inconsistent across touchpoints</p>`;
+  },1500);
+}
+window.runAnalysis=runAnalysis;
+
+function runVideoScript(){
+  const b=document.getElementById('script-body');
+  b.style.opacity='.3';
+  setTimeout(()=>{b.style.opacity='1';b.style.transition='opacity .5s';},800);
+}
+window.runVideoScript=runVideoScript;
+
+function togglePlat(id,btn,color){
+  if(selectedPlats.includes(id)){selectedPlats=selectedPlats.filter(p=>p!==id);btn.classList.remove('sel');const chk=btn.querySelector('.ps-check');if(chk)chk.remove();}
+  else{selectedPlats.push(id);btn.classList.add('sel');const span=document.createElement('span');span.className='ps-check';span.style.color=color;span.textContent='✓';btn.appendChild(span);}
+  buildPlatTabs();
+}
+
+function buildPlatTabs(){
+  const tabs=document.getElementById('plat-tabs');
+  if(!tabs)return;
+  tabs.innerHTML=PLATFORMS.filter(p=>selectedPlats.includes(p.id)).map(p=>`<button class="pt-btn" style="--pt-color:${p.color}">${p.emoji} ${p.name}</button>`).join('');
+}
+
+function runSocial(){
+  const c=document.getElementById('so-content');
+  c.style.opacity='.3';
+  setTimeout(()=>{c.style.opacity='1';c.style.transition='opacity .5s';},800);
+}
+window.runSocial=runSocial;
+
+document.querySelectorAll('.pb').forEach(b=>{b.onclick=function(){document.querySelectorAll('.pb').forEach(x=>x.classList.remove('active'));this.classList.add('active');}});
+
+init();
+</script>
+</body>
+</html>
